@@ -1,0 +1,55 @@
+# Your providers. Prices are USD per million tokens.
+# API keys go in environment variables (key_env), never in this file.
+
+rules:
+  regions: [eu]              # only send requests to these regions; leave empty for any
+  no_data_retention: true    # skip providers that store prompts or train on them
+  max_price_factor: 3        # never pay more than 3x the cheapest offer that is left
+
+weights:                     # how much each point counts; raise speed if you care more about speed than cost
+  cost: 1.0
+  risk: 1.0                  # interruptions (spot capacity that went away)
+  reliability: 1.0           # errors of any other kind
+  speed: 0.5
+
+limits:
+  max_attempts: 3
+  deadline_seconds: 100      # thinking models can be quiet for a long time, so not too short
+
+breaker:                     # one breaker per provider and model
+  fail_limit: 5              # open after 5 failures in a row
+  open_seconds: 30
+  close_after: 3             # 3 successes in a row close it again
+
+providers:
+  - name: spot-cloud
+    base_url: https://api.spot-cloud.example/v1
+    key_env: SPOT_CLOUD_KEY
+    region: eu
+    keeps_data: false
+    spot: true               # cheap, but can go away at any time
+    models:
+      gpt-oss-120b: {id: openai/gpt-oss-120b, price_in: 0.05, price_out: 0.20, context: 131072, tools: true}
+
+  - name: steady-host
+    base_url: https://api.steady-host.example/v1
+    key_env: STEADY_HOST_KEY
+    region: eu
+    keeps_data: false
+    models:
+      gpt-oss-120b: {id: gpt-oss-120b, price_in: 0.10, price_out: 0.50, context: 131072, tools: true}
+
+  - name: big-us-cloud
+    base_url: https://api.big-us-cloud.example/v1
+    key_env: BIG_US_KEY
+    region: us               # filtered out by rules.regions above
+    keeps_data: false
+    models:
+      gpt-oss-120b: {id: gpt-oss-120b, price_in: 0.08, price_out: 0.30, context: 131072, tools: true}
+
+  - name: local
+    base_url: http://localhost:11434/v1    # Ollama, llama.cpp server or LM Studio
+    region: eu
+    keeps_data: false
+    models:
+      gpt-oss-120b: {id: "gpt-oss:120b", price_in: 0, price_out: 0, context: 32768, tools: true}

@@ -1,0 +1,40 @@
+# Demo config: the fake providers from demo/fake_provider.py.
+
+rules:
+  regions: [eu]
+  no_data_retention: true
+  max_price_factor: 3
+
+weights: {cost: 1.0, risk: 1.0, reliability: 1.0, speed: 0.5}
+limits: {max_attempts: 3, deadline_seconds: 100}
+breaker: {fail_limit: 5, open_seconds: 30, close_after: 3}
+
+providers:
+  - name: flaky-spot
+    base_url: http://localhost:9000/flaky/v1
+    region: eu
+    keeps_data: false
+    spot: true
+    models:
+      demo-model: {price_in: 0.05, price_out: 0.20}
+
+  - name: steady
+    base_url: http://localhost:9000/ok/v1
+    region: eu
+    keeps_data: false
+    models:
+      demo-model: {price_in: 0.10, price_out: 0.50}
+
+  - name: missing-model
+    base_url: http://localhost:9000/missing/v1
+    region: eu
+    keeps_data: false
+    models:
+      demo-model: {price_in: 0.04, price_out: 0.18}
+
+  - name: us-only            # cheapest of all, but the region rule never lets it in
+    base_url: http://localhost:9000/ok/v1
+    region: us
+    keeps_data: false
+    models:
+      demo-model: {price_in: 0.01, price_out: 0.05}
