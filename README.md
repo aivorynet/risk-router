@@ -89,6 +89,15 @@ A local server works as a provider too, for example Ollama, the llama.cpp server
 
 A full gateway such as LiteLLM covers most of that. If you use it, pin the version: in March 2026, two backdoored LiteLLM releases went out on PyPI. This code is for the case where the routing has to follow your own rules, for example on where your data may go.
 
+## Buy me a coffee
+
+The router is free. If it saves you time, I'd love a coffee:
+
+<p>
+  <a href="https://aivory.net/coffee/"><img src="docs/coffee-mug.svg" width="96" height="96" alt="Buy Paul a coffee"></a><br>
+  <a href="https://aivory.net/coffee/"><b>Buy Paul a coffee</b></a>
+</p>
+
 ## License
 
 MIT
