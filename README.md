@@ -2,7 +2,7 @@
 
 A small LLM router you run yourself. It speaks the OpenAI chat API, so any client that lets you change the base URL can use it.
 
-I wrote it as the example for my IT Spektrum article on inference costs. The whole router is one file, `router.py`, about 250 lines with comments. Read it, change it, or copy parts into your own setup.
+I wrote it as the example for my IT Spektrum article on inference costs. The whole router is one file, `router.py`, about 300 lines with comments. Read it, change it, or copy parts into your own setup.
 
 ## What it does
 
@@ -38,7 +38,7 @@ In a second terminal, start the router with the demo config:
 ROUTER_CONFIG=demo/config.yaml uvicorn router:app --port 8091
 ```
 
-On Windows PowerShell, set the variable first: `$env:ROUTER_CONFIG="demo/config.yaml"`.
+On Windows PowerShell, set the variable first with `$env:ROUTER_CONFIG="demo/config.yaml"`, and use `curl.exe` instead of `curl` below.
 
 Send a few requests:
 
@@ -56,7 +56,7 @@ curl http://localhost:8091/status
 
 The breaker of `missing-model` is open. `us-only` is the cheapest, but it never gets a request because the demo only allows the EU. `flaky-spot` has a rising `cut_rate`.
 
-Now stop the fake providers and send five more requests. The breaker of `steady` opens. Start them again, wait 30 seconds, and send a few more. After three good answers it closes.
+Now stop the fake providers and send five more requests. The breaker of `steady` opens. Start them again, wait 30 seconds, and send a few more. The `/status` output shows `half_open` for `steady` until it has answered three times in a row, then `closed`. `missing-model` goes to `half_open` too, gets one more try, answers 404 again and opens again.
 
 ## Use it with real providers
 
